@@ -1,0 +1,22 @@
+ninja_required_version = 1.3
+
+cxx = cl
+cxxflags = /nologo /std:c++23preview /EHsc /W4 /c
+linkflags = /nologo
+
+rule cxx
+  command = $cxx /showIncludes $cxxflags /Fo$out $in
+  description = CXX $in
+  deps = msvc
+
+rule link
+  command = $cxx $linkflags $in /Fe$out
+  description = LINK $out
+
+build main.obj: cxx main.cpp
+build elements.obj: cxx elements.cpp
+build tablemodel.obj: cxx tablemodel.cpp
+
+build main.exe: link main.obj elements.obj tablemodel.obj
+
+default main.exe
