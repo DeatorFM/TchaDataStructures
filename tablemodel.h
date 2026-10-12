@@ -4,21 +4,24 @@
 #include <cstdint>
 #include "elements.h"
 
-class WorkCell : public Cell {
+class WorkCell {
 // This WorkCell filters saves changes to a Cell and applies them if accept() is called
 private:
     uint64_t m_width;
     uint64_t m_cached_height;
-    std::vector<Element>& m_original_data;
+    Cell& m_original_data;
     std::vector<Element> m_data;
 
-    
-
 public:
-    WorkCell(const Cell& cell)
-    void accept();
-    void makeWorkElement(size_t icolumn);
-    Element& at(size_t irow, size_t icolumn);
+    WorkCell(Cell& cell);
+    uint64_t height() const;
+    uint64_t width() const;
+    std::vector<Element>::const_iterator begin() const;
+    std::vector<Element>::const_iterator end() const;
+    Element* at(size_t irow);
+    // void accept(size_t irow);
+    // void decline(size_t irow);
+    // void makeWorkElement(size_t icolumn);
 
 };
 
@@ -32,10 +35,9 @@ public:
     Cell(uint64_t baseWidth);
     uint64_t height() const;
     uint64_t width() const;
-    std::vector<Cell>::iterator begin();
-    std::vector<Cell>::iterator end();
-    WorkCell toWorkCell() const;
-    Element& at(size_t irow, size_t icolumn);
+    size_t capacity() const;
+    size_t size() const;
+    Element* at(size_t irow);
 
     template<typename T, typename... Args>
     void addElement(Args&&... args) {
@@ -56,6 +58,7 @@ private:
 
 public:
     Row(size_t columnCount);
+    Row(Row& other);
     size_t capacity() const;
     size_t size() const;
     uint64_t height() const;
@@ -77,7 +80,6 @@ public:
     void appendColumns(size_t count);
     bool removeRow(size_t irow);
     bool removeColumn(size_t icolumn);
-    size_t rowCapacity() const;
     size_t tableCapacity() const;
     size_t rowCount() const;
     size_t columnCount() const;

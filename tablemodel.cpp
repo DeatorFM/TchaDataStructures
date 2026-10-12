@@ -2,11 +2,19 @@
 #include "tablemodel.h"
 
 
-WorkCell::WorkCell(const Cell& cell) 
-    : m_width(cell.width()), m_cached_height(cell.height()), m_original_data(cell) {
-        m_data = std::vector<Element*>;
-        m_data.reserve(m_original_data.capacity())
+WorkCell::WorkCell(Cell& cell) 
+: m_width(cell.width()), m_cached_height(cell.height()), m_original_data(cell) {
+        m_data = std::vector<Element>();
+        m_data.reserve(m_original_data.capacity());
     }
+
+Element* WorkCell::at(size_t irow) {
+    if (irow < m_data.size()) {
+        return &(m_data.at(irow));
+    }
+    return nullptr;
+}
+
 
 Cell::Cell(uint64_t baseWidth) : m_width(baseWidth), m_cached_height(30) {
     m_data = std::vector<Element>();
@@ -17,13 +25,25 @@ uint64_t Cell::height() const {
     return m_cached_height;
 }
 
-std::vector<Element>::const_iterator Cell::begin() const {
-    return m_data.begin();
+uint64_t Cell::width() const {
+    return m_width;
 }
 
-std::vector<Element>::const_iterator Cell::end() const {
-    return m_data.end();
+size_t Cell::capacity() const {
+    return m_data.capacity();
 }
+
+size_t Cell::size() const {
+    return m_data.size();
+}
+
+Element* Cell::at(size_t irow) {
+    if (irow < m_data.size()) {
+        return &(m_data.at(irow));
+    }
+    return nullptr;
+}
+
 
 Row::Row(size_t columnCount) {
     m_data = std::vector<Cell>();
@@ -31,7 +51,9 @@ Row::Row(size_t columnCount) {
     for (size_t i = 0; i < columnCount; ++i) {
         m_data.emplace_back();
     }
-}  
+}
+
+Row::Row(Row& other) : m_data(other.m_data) {}
 
 size_t Row::capacity() const {
     return m_data.capacity();
@@ -64,7 +86,7 @@ void Row::erase(size_t icolumn) {
 
 Cell* Row::at(size_t icolumn) {
     if (icolumn < m_data.size()) {
-        return &(m_data.data()[icolumn]);
+        return &(m_data.at(icolumn));
     }
     return nullptr;
 }
@@ -117,14 +139,6 @@ bool TableModel::removeColumn(size_t icolumn) {
         return true;
     }
     return false;
-}
-
-size_t TableModel::rowCapacity() const {
-    if (m_data.size() > 0) {
-        const std::vector<Row>::const_iterator max_row = std::max_element(m_data.begin(), m_data.end(), [&](const Row& a, const Row& b){return a.capacity() < b.capacity();});
-        return max_row->capacity();
-    }
-    return 0;
 }
 
 size_t TableModel::tableCapacity() const {

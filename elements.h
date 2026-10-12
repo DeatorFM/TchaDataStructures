@@ -20,7 +20,6 @@ public:
     void setItemSize(uint32_t width, uint32_t height);
     uint32_t width() const;
     uint32_t height() const;
-
 };
 
 class TextElement : public BaseElement {
