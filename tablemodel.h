@@ -4,6 +4,24 @@
 #include <cstdint>
 #include "elements.h"
 
+class WorkCell : public Cell {
+// This WorkCell filters saves changes to a Cell and applies them if accept() is called
+private:
+    uint64_t m_width;
+    uint64_t m_cached_height;
+    std::vector<Element>& m_original_data;
+    std::vector<Element> m_data;
+
+    
+
+public:
+    WorkCell(const Cell& cell)
+    void accept();
+    void makeWorkElement(size_t icolumn);
+    Element& at(size_t irow, size_t icolumn);
+
+};
+
 class Cell {
 private:
     uint64_t m_width;
@@ -12,8 +30,12 @@ private:
 
 public:
     Cell(uint64_t baseWidth);
-    Cell shcopy();
     uint64_t height() const;
+    uint64_t width() const;
+    std::vector<Cell>::iterator begin();
+    std::vector<Cell>::iterator end();
+    WorkCell toWorkCell() const;
+    Element& at(size_t irow, size_t icolumn);
 
     template<typename T, typename... Args>
     void addElement(Args&&... args) {
@@ -25,7 +47,6 @@ public:
         element.recalculateSize(m_width);
         m_cached_height += element.height();
     }
-
 };
 
 

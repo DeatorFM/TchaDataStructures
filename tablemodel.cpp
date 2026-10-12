@@ -2,19 +2,28 @@
 #include "tablemodel.h"
 
 
+WorkCell::WorkCell(const Cell& cell) 
+    : m_width(cell.width()), m_cached_height(cell.height()), m_original_data(cell) {
+        m_data = std::vector<Element*>;
+        m_data.reserve(m_original_data.capacity())
+    }
+
 Cell::Cell(uint64_t baseWidth) : m_width(baseWidth), m_cached_height(30) {
     m_data = std::vector<Element>();
     m_data.reserve(20);
-}
-
-Cell Cell::shcopy() {
-    // TODO: Implement list of references to "Elements"
 }
 
 uint64_t Cell::height() const {
     return m_cached_height;
 }
 
+std::vector<Element>::const_iterator Cell::begin() const {
+    return m_data.begin();
+}
+
+std::vector<Element>::const_iterator Cell::end() const {
+    return m_data.end();
+}
 
 Row::Row(size_t columnCount) {
     m_data = std::vector<Cell>();
