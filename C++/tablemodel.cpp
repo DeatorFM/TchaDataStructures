@@ -124,7 +124,6 @@ void TableModel::appendColumns(size_t count) {
 bool TableModel::removeRow(size_t irow) {
     if (irow < m_data.size()) {
         m_data.erase(m_data.begin() + irow);
-        // m_data.shrink_to_fit();
         return true;
     }
     return false;

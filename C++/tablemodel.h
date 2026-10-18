@@ -22,7 +22,6 @@ public:
     // void accept(size_t irow);
     // void decline(size_t irow);
     // void makeWorkElement(size_t icolumn);
-
 };
 
 class Cell {

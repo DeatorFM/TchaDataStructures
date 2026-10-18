@@ -3,9 +3,9 @@
 
 int main() {
     TableModel model = {10, 5};
-    std::println("Rows: {}, Columns: {}, Table Capacity: {}, Row Capacity: {}", model.rowCount(), model.columnCount(), model.tableCapacity(), model.rowCapacity());
+    std::println("Rows: {}, Columns: {}, Table Capacity: {}", model.rowCount(), model.columnCount(), model.tableCapacity());
     model.appendRows(70);
-    std::println("Rows: {}, Columns: {}, Table Capacity: {}, Row Capacity: {}", model.rowCount(), model.columnCount(), model.tableCapacity(), model.rowCapacity()); 
+    std::println("Rows: {}, Columns: {}, Table Capacity: {}", model.rowCount(), model.columnCount(), model.tableCapacity()); 
     auto cell = model.at(25, 2);
     if (cell != nullptr) {
         std::println("Index inside range");
