@@ -14,7 +14,7 @@ template<typename H> // Check if type 'Header' has two functions that return a n
 concept Header = requires(H h) {
     { h.vertical() } -> std::same_as<H>;
     { h.horizontal() } -> std::same_as<H>;
-    { h.size() } -> uint32_t;
+    { h.size() } -> std::convertible_to<uint32_t>;
 };
 
 template<typename C, typename H> // Check if type 'Cell' can be construicted of 'Header' reference
@@ -58,11 +58,11 @@ class TableStruct // 40b
 {
 private:
     size_t m_columnCount = 0; // 8b
-    Header* m_hheader; // 8b
+    H* m_hheader; // 8b
     std::vector<Row<C,H>> m_data;  // 24b  
 
     void resizeColumns(size_t newSize); // Resize to smaller or larger capacity and move all data
-    void dropna(size_t atRow); // Shift column data to close empty gaps
+    void reorder(size_t atRow); // Shift column data to close empty gaps
 
 public:
     TableStruct(size_t rowCount, size_t columnCount) 
@@ -88,7 +88,7 @@ public:
         } else {
             resize(m_capacity + count * 2);
             appendRows(count);
-    };
+    }
 
     void appendColumns(size_t count) {
         for (size_t i = m_columnCount; i < columnCount + count; ++i) {
@@ -102,11 +102,5 @@ public:
     size_t tableCapacity() const;
     size_t rowCount() const;
     size_t columnCount() const;
-    C* TableModel::at(size_t irow, size_t icolumn) {
-        if (irow < m_data.size()) {
-            Row& row = m_data.at(irow);
-            return row.at(icolumn);
-        }
-        return nullptr;
-}
+    C* TableModel::atsd(size_t irow, size_t icolumn);
 };

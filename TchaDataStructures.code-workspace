@@ -2,6 +2,12 @@
 	"folders": [
 		{
 			"path": "."
+		},
+		{
+			"path": "../Teachart/source/tcha"
+		},
+		{
+			"path": "../C++/Arrays"
 		}
 	],
 	"settings": {
