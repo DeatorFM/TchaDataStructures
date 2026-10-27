@@ -130,6 +130,7 @@ public:
 
 };
 
+// Contiguous table struct but allocates and creates CellItem objects lazily only when an element is set
 class LazyContiguousStruct {
 
 };
