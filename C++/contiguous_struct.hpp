@@ -19,6 +19,7 @@ struct HeaderDataItem {
 
 using VerticalHeader = HeaderDataItem<100>;
 
+// TODO: put concepts in seperate header file so they can be shared
 template <typename CellItem>
 concept CI = requires(CellItem cellItem) {
      { cellItem.height() } -> std::convertible_to<uint32_t>;
@@ -26,7 +27,7 @@ concept CI = requires(CellItem cellItem) {
 
 // ContiguousTableStruct places all CellItem objects in one contiguous array 
 template<typename CellItem> 
-class ContiguousTableStruct // 40b
+class ContiguousTableStruct // 64b
 {
 private:
     size_t m_logicalRowCount; // 8b
@@ -91,6 +92,7 @@ public:
                 --count;
                 m_data.erase(m_data.begin() + count * m_logicalColumnCount + icolumn);
             } while (count > 0)
+            m_headerData.erase(icolumn);
             --m_logicalColumnCount;
             return true;
         }
@@ -106,11 +108,16 @@ public:
     }
 
     CellItem* at(size_t irow, size_t icolumn) const {
-        if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
+        if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) 
             return &m_data[irow * m_logicalColumnCount + icolumn];
-        }
         return nullptr;
     }
+
+    HeaderDataItem* headerAt(size_t icolumn) const {
+        if (icolumn < m_logicalColumnCount)
+            return &m_headerData[icolumn];
+        return nullptr;
+    }   
 
     bool set(CellItem&& item, size_t irow, size_t icolumn) {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
