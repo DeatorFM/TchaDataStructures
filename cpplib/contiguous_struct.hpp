@@ -176,7 +176,7 @@ public:
 // Contiguous table struct but allocates and creates CellItem objects lazily only when an element at an existing index is changed
 template<typename CellItem>
 class LazyContiguousStruct : public ContiguousTableStruct<CellItem> {
-    using ContiguousTableStruct = Base;
+    using CTS = ContiguousTableStruct<CellItem>;
 
 private:
     size_t realizedRowCount() const {
@@ -232,7 +232,7 @@ public:
                 CellItem* item = new CellItem();
                 return item;
             }
-            Base::set(item, irow, icolumn);
+            CTS::at(item, irow, icolumn);
             
             return &m_data[irow * m_logicalColumnCount + icolumn];
         } 
@@ -246,7 +246,7 @@ public:
             if (realizedRowCount() - 1 < irow || realizedColumnCount() - 1 < icolumn) {
                 fill(irow, icolumn);
             }
-            return Base::set(&&item, irow, icolumn);
+            return CTS::set(&&item, irow, icolumn);
         }
         return false;
     }
@@ -256,7 +256,7 @@ public:
             if (realizedRowCount() - 1 < irow || realizedColumnCount() - 1 < icolumn) {
                 fill(irow, icolumn);
             }
-           return Base::set(&&item, irow, icolumn);
+           return CTS::set(&&item, irow, icolumn);
         } 
         return false;
     }
@@ -266,7 +266,7 @@ public:
             if (realizedRowCount() - 1 < irow || realizedColumnCount() - 1 < icolumn) {
                 fill(irow, icolumn);
             }
-            return Base::set(&&item, irow, icolumn);
+            return CTS::set(&&item, irow, icolumn);
         }
         return false;
     }
