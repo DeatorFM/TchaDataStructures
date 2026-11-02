@@ -239,7 +239,16 @@ public:
         return nullptr;
     }
 
-    // OVERRIDE headerAt
+    HeaderDataItem* headerAt(size_t icolumn) const override {
+        if (icolumn < m_logicalColumnCount) {
+            if (icolumn < realizedColumnCount()) {
+                HeaderDataItem* item = HeaderDataItem<100>();
+                return item;
+            }
+            return &m_headerData[icolumn];
+        }
+        return nullptr;
+    }
 
     bool set(CellItem item, size_t irow, size_t icolumn) override {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
