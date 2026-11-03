@@ -1,25 +1,18 @@
 #pragma once
-#define HorizontalHeader HeaderDataItem<100>
-#define VerticalHeader HeaderDataItem<30>
+#define HorizontalHeader tchads::HeaderDataItem<100>
+#define VerticalHeader tchads::HeaderDataItem<30>
 
 #include <cstdint>
 #include <concepts>
 #include <vector>
 #include <string>
 #include <memory>
+#include "sharedstructs.hpp"
 
 // Encapsulates the core data structure with Args being the standard argument to emplace 
 // Cell must be able to take "Header"
 
 namespace tchads {
-
-template<uint32_t defaultSize>
-struct HeaderDataItem {
-    uint32_t size = defaultSize;
-    std::unique_ptr<char8_t[]> text;
-
-    // NEEDS MOVE AND COPY CONSTRUCTOR
-};
 
 // TODO: put concepts in seperate header file so they can be shared
 template <typename CellItem>
@@ -34,7 +27,7 @@ class ContiguousTableStruct // 64b
 protected:
     size_t m_logicalRowCount; // 8b
     size_t m_logicalColumnCount; // 8b
-    std::vector<HeaderDataItem<100>> m_headerData; // 24b
+    std::vector<tchads::HeaderDataItem<100>> m_headerData; // 24b
     std::vector<CellItem> m_data;  // 24b
 
     int vectorIndex(const size_t irow, const size_t icolumn) const {
@@ -49,7 +42,7 @@ public:
         : m_logicalRowCount(rowCount), m_logicalColumnCount(columnCount) {
             m_data = std::vector<ColumnVector<CellItem>>(rowCount * columnCount * 2);
             m_data.resize(rowCount * columnCount);
-            m_headerData = std::vector<HeaderDataItem<100>>(columnCount * 2);
+            m_headerData = std::vector<tchads::HeaderDataItem<100>>(columnCount * 2);
             m_headerData.resize(columnCount);
 
         }
@@ -115,7 +108,7 @@ public:
         return nullptr;
     }
 
-    HeaderDataItem* headerAt(size_t icolumn) const {
+    tchads::HeaderDataItem* headerAt(size_t icolumn) const {
         if (icolumn < m_logicalColumnCount)
             return &m_headerData[icolumn];
         return nullptr;
@@ -145,7 +138,7 @@ public:
         return false;
     }
 
-    bool setHeader(HeaderDataItem* item, size_t icolumn) {
+    bool setHeader(tchads::HeaderDataItem* item, size_t icolumn) {
         if (icolumn < m_logicalColumnCount) {
             m_headerData[icolumn] = std::move(item);
             return true;
@@ -153,7 +146,7 @@ public:
         return false;
     }
 
-    bool setHeader(HeaderDataItem item, size_t icolumn) {
+    bool setHeader(tchads::HeaderDataItem item, size_t icolumn) {
         if (icolumn < m_logicalColumnCount) {
             m_headerData[icolumn] = std::move(item);
             return true;
@@ -161,7 +154,7 @@ public:
         return false;
     }
 
-    bool setHeader(HeaderDataItem&& item, size_t icolumn) {
+    bool setHeader(tchads::HeaderDataItem&& item, size_t icolumn) {
         if (icolumn < m_logicalColumnCount) {
             m_headerData[icolumn] = std::move(item);
             return true;
@@ -239,10 +232,10 @@ public:
         return nullptr;
     }
 
-    HeaderDataItem* headerAt(size_t icolumn) const override {
+    tchads::HeaderDataItem* headerAt(size_t icolumn) const override {
         if (icolumn < m_logicalColumnCount) {
             if (icolumn < realizedColumnCount()) {
-                HeaderDataItem* item = HeaderDataItem<100>();
+                tchads::HeaderDataItem* item = tchads::HeaderDataItem<100>();
                 return item;
             }
             return &m_headerData[icolumn];
