@@ -2,8 +2,6 @@
 #define HorizontalHeader tchads::HeaderDataItem<100>
 #define VerticalHeader tchads::HeaderDataItem<30>
 
-#include <cstdint>
-#include <concepts>
 #include <vector>
 #include <string>
 #include <memory>
@@ -14,12 +12,6 @@
 
 namespace tchads {
 
-// TODO: put concepts in seperate header file so they can be shared
-template <typename CellItem>
-concept CI = requires(CellItem cellItem) {
-     { cellItem.height() } -> std::convertible_to<uint32_t>;
-};
-
 // ContiguousTableStruct places all CellItem objects in one contiguous array 
 template<typename CellItem> 
 class ContiguousTableStruct // 64b
@@ -27,12 +19,12 @@ class ContiguousTableStruct // 64b
 protected:
     size_t m_logicalRowCount; // 8b
     size_t m_logicalColumnCount; // 8b
-    std::vector<tchads::HeaderDataItem<100>> m_headerData; // 24b
+    std::vector<HorizontalHeader> m_headerData; // 24b
     std::vector<CellItem> m_data;  // 24b
 
     int vectorIndex(const size_t irow, const size_t icolumn) const {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount)
-            return irow * m_logicalColumnCount + icolumn - 1;
+            return irow * m_logicalColumnCount + icolumn;
         return -1;
     }
 
@@ -52,6 +44,10 @@ public:
     }
     size_t columnCount() const {
         return m_logicalColumnCount;
+    }
+
+    size_t itemCount() const {
+        return m_data.size();
     }
 
     void appendColumns(size_t incr) {

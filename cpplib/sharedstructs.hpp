@@ -27,6 +27,12 @@ struct HeaderDataItem {
 using HorizontalHeader = HeaderDataItem<100>;
 using VerticalHeader = HeaderDataItem<30>;
 
+struct Trindex {
+    const size_t trow;
+    const size_t tcolumn;
+    const size_t crow;
+};
+
 template<typename E>
 class CellItem {
 private:
