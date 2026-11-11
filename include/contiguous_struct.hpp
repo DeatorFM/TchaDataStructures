@@ -1,11 +1,12 @@
 #pragma once
+
 #define HorizontalHeader tchads::HeaderDataItem<100>
 #define VerticalHeader tchads::HeaderDataItem<30>
 
 #include <vector>
 #include <string>
 #include <memory>
-#include "sharedstructs.hpp"
+#include "shared_structs.hpp"
 
 // Encapsulates the core data structure with Args being the standard argument to emplace 
 // Cell must be able to take "Header"
