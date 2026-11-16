@@ -10,17 +10,17 @@ struct HeaderDataItem {
     uint32_t size = defaultSize;
     std::unique_ptr<char8_t[]> text;
 
+    HeaderDataItem() {}
+
     HeaderDataItem(HeaderDataItem& other) {
         size = other.size;
         text = std::make_unique<char8_t[]>(other.text.get());
     }
 
-    HeaderDataItem(HeaderDataItem&& other) {
-        size = other.m_size;
-        text = other.m_text;
-
-        other.m_size = 0;
-        other.m_text = std::unique_ptr<char8_t>(nullptr);
+    HeaderDataItem(HeaderDataItem&& other) noexcept 
+        : size(other.size), text(std::move(other.text))
+    {
+        other.size = 0;
     }
 };
 
@@ -63,10 +63,10 @@ public:
     }
 
     template <typename... Args>
-    void append(Args args) {
+    void append(Args&&... args...) {
         if (rowCount() + 1 > m_data.capacity()) 
             m_data.reserve(m_data.capacity() + 4);
-        m_data.emplace_back(std::forward<Args>(args));
+        m_data.emplace_back(std::forward<Args>(args)...);
     }
 
     void append(E&& element) {
@@ -81,7 +81,7 @@ public:
         return false;
     }
 
-    E* at(size_t index) {
+    E* at(int index) {
         if (index < rowCount()) 
             return &m_data[index];
         return nullptr;

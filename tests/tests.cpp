@@ -1,14 +1,12 @@
 #undef NDEBUG
 #include <cassert>
-#include "contiguous_struct.hpp"
-#include "sharedstructs.hpp"
+#include <print>
 
-void testLazyContiguousStruct() {
-    
-}
+#include "contiguous_struct.hpp"
+#include "shared_structs.hpp"
 
 void testContiguousStruct() {
-    tchads::ContiguousTableStruct<tchads::CellItem<int>> cts(4, 5); // Initialise with counts
+    tchads::ContiguousTableStruct<int> cts(4, 5); // Initialise with counts
     assert(cts.rowCount() == 4);
     assert(cts.columnCount() == 5);
     assert(cts.itemCount() == cts.rowCount() * cts.columnCount());
@@ -18,4 +16,5 @@ void testContiguousStruct() {
 
 int main() {
     testContiguousStruct();
+    std::print("All tests successful!!");
 }

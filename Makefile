@@ -1,4 +1,5 @@
-CXX ?= cl
+CXX = cl
+SHELL = cmd.exe
 
 # path #
 SRC_PATH = tests
@@ -9,7 +10,8 @@ BIN_NAME = runtest.exe
 TARGET = $(BIN_PATH)/$(BIN_NAME)
 
 # flags #
-COMPILE_FLAGS = /nologo /std:c++23preview /EHsc /utf-8 /cl
+COMPILE_FLAGS = /nologo /std:c++23preview /EHsc /utf-8
+DEF_FLAGS = /DHORIZONTAL_HEADER /DVERTICAL_HEADER
 LINK_FLAGS = /nologo
 INCLUDES = /I include
 
@@ -22,11 +24,11 @@ HEADERS = $(wildcard include/*.hpp)
 all: $(TARGET)
 
 $(TARGET): $(SOURCES) $(HEADERS)
-    @if not exist $(BIN_PATH) mkdir $(BIN_PATH)
-    $(CXX) $(COMPILE_FLAGS) $(INCLUDES) $(SOURCES) /Fo:$(BIN_PATH)\ /Fe:$(BIN_PATH)\$(BIN_NAME)
+	@if not exist $(BIN_PATH) mkdir $(BIN_PATH)
+	$(CXX) $(COMPILE_FLAGS) $(DEF_FLAGS) $(INCLUDES) $(SOURCES) /Fo:$(BIN_PATH)/ /Fe:$(BIN_PATH)/$(BIN_NAME)
 
 test: $(TARGET)
-    $(BIN_PATH)\$(BIN_NAME)
+	$(BIN_PATH)\$(BIN_NAME)
 
 clean:
-    @if exist $(BIN_PATH) rmdir /s /q $(BIN_PATH)
+	@if exist $(BIN_PATH) rmdir /s /q $(BIN_PATH)
