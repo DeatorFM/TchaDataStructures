@@ -1,16 +1,15 @@
 #pragma once
 
 #include <vector>
-#include <string>
-#include <memory>
 #include "shared_structs.hpp"
 
 // Encapsulates the core data structure with Args being the standard argument to emplace 
-// Cell must be able to take "Header"
+// Having HORIZONTAL_HEADER and VERTICAL_HEADER enabled as compiler srguments adds vectors for headers
 
 namespace tchads {
 
 // ContiguousTableStruct places all CellItem objects in one contiguous array 
+
 template<typename CellItem> 
 class ContiguousTableStruct // 64b
 {

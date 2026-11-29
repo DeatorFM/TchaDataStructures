@@ -63,7 +63,7 @@ public:
     }
 
     template <typename... Args>
-    void append(Args&&... args...) {
+    void append(Args&&... args) {
         if (rowCount() + 1 > m_data.capacity()) 
             m_data.reserve(m_data.capacity() + 4);
         m_data.emplace_back(std::forward<Args>(args)...);
