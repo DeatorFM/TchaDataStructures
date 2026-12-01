@@ -106,7 +106,7 @@ public:
             } while (count > 0);
 
 #ifdef HORIZONTAL_HEADER
-            m_hheaderData.erase(icolumn);
+            m_hheaderData.erase(m_hheaderData.begin() + icolumn);
 #endif
 
             --m_logicalColumnCount;
@@ -117,10 +117,11 @@ public:
 
     bool removeRow(int irow) {
         if (irow < m_logicalRowCount) {
-            m_data.erase(m_data.begin() + irow * m_logicalColumnCount, m_data.begin() + irow * m_logicalColumnCount + m_logicalColumnCount - 1);
+            m_data.erase(m_data.begin() + irow * m_logicalColumnCount, m_data.begin() + irow * m_logicalColumnCount + m_logicalColumnCount);
 #ifdef VERTICAL_HEADER
-            m_vheaderData.erase(irow);
+            m_vheaderData.erase(m_vheaderData.begin() + irow);
 #endif
+            --m_logicalRowCount;
             return true;
         }
         return false;
@@ -239,12 +240,12 @@ class LazyContiguousStruct : public ContiguousTableStruct<CellItem> {
 
 
 private:
-    size_t realizedRowCount() const {
-        m_data.size() / realizedColumnCount();
-    }
-
     size_t realizedColumnCount() const {
         return m_data.size() % m_logicalColumnCount;
+    }
+
+    size_t realizedRowCount() const {
+        return m_data.size() / realizedColumnCount();
     }
 
 #ifdef HORIZONTAL_HEADER
@@ -295,12 +296,49 @@ public:
             m_logicalColumnCount = columnCount;
         }
 
-    void appendRows(size_t count) override {
+    void appendRows(size_t count) {
         m_logicalRowCount += count;
     }
 
-    void appendColumns(size_t count) override {
+    void appendColumns(size_t count) {
         m_logicalColumnCount += count;
+    }
+
+    bool removeRow(int irow) {
+        if (irow < m_logicalRowCount) {
+            if (irow + 1 > realizedRowCount())
+                --m_logicalRowCount;
+            else
+                m_data.erase(m_data.begin() + irow * m_logicalColumnCount, m_data.begin() + irow * m_logicalColumnCount + m_logicalColumnCount - 1);
+
+#ifdef VERTICAL_HEADER
+            if (irow + 1 > realizedVHeaderCount())
+                m_vheaderData.erase(irow);
+#endif
+            return true;
+        }
+        return false;
+    }
+
+    bool removeColumn(int icolumn) {
+        if (icolumn < m_logicalColumnCount) {
+            if (icolumn < realizedColumnCount()) {
+                size_t count = m_logicalRowCount;
+                do {
+                    --count;
+                    m_data.erase(m_data.begin() + count * m_logicalColumnCount + icolumn);
+                } while (count > 0);
+            }
+
+#ifdef HORIZONTAL_HEADER
+            if (icolumn + 1 > realizedHHeaderCount())
+                m_hheaderData.erase(icolumn);
+#endif
+
+            --m_logicalColumnCount;
+            return true;
+        }
+        return false;
     }
 
     const CellItem* at(int irow, int icolumn) const {
@@ -314,17 +352,17 @@ public:
         return nullptr;
     }
 
-    bool set(CellItem item, int irow, int icolumn) override {
+    bool set(CellItem item, int irow, int icolumn) {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
             if (realizedRowCount() - 1 < irow || realizedColumnCount() - 1 < icolumn) {
                 fill(irow, icolumn);
             }
-            return CTS::set(std::move(item), irow, icolumn);
+            return CTS::set(item, irow, icolumn);
         }
         return false;
     }
 
-    bool set(CellItem&& item, int irow, int icolumn) override {
+    bool set(CellItem&& item, int irow, int icolumn) {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
             if (realizedRowCount() - 1 < irow || realizedColumnCount() - 1 < icolumn) {
                 fill(irow, icolumn);
@@ -334,17 +372,17 @@ public:
         return false;
     }
 
-    bool set(CellItem* item, int irow, int icolumn) override {
+    bool set(CellItem* item, int irow, int icolumn) {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
             if (realizedRowCount() - 1 < irow || realizedColumnCount() - 1 < icolumn) 
                 fill(irow, icolumn);
-            return CTS::set(std::move(item), irow, icolumn);
+            return CTS::set(item, irow, icolumn);
         }
         return false;
     }
 
 #ifdef HORIZONTAL_HEADER
-    const tchads::HorizontalHeader* hheaderAt(int icolumn) const override {
+    const tchads::HorizontalHeader* hheaderAt(int icolumn) const {
         if (icolumn < m_logicalColumnCount) {
             if (icolumn < realizedColumnCount()) {
                 tchads::HorizontalHeader* item = new tchads::HorizontalHeader();
@@ -355,25 +393,25 @@ public:
         return nullptr;
     }
 
-    bool setHHeader(tchads::HorizontalHeader* item, int icolumn) override {
+    bool setHHeader(tchads::HorizontalHeader* item, int icolumn) {
         if (icolumn < m_logicalColumnCount) {
             if (realizedHHeaderCount() - 1 < icolumn) 
                 fillHHeader(icolumn);
-            return CTS::setHHeader(std::move(item), icolumn);
+            return CTS::setHHeader(item, icolumn);
         }
         return false;
     }
 
-    bool setHHeader(tchads::HorizontalHeader item, int icolumn) override {
+    bool setHHeader(tchads::HorizontalHeader item, int icolumn) {
         if (icolumn < m_logicalColumnCount) {
             if (realizedHHeaderCount() - 1 < icolumn) 
                 fillHHeader(icolumn);
-            return CTS::setHHeader(std::move(item), icolumn);
+            return CTS::setHHeader(item, icolumn);
         }
         return false;
     }
 
-    bool setHHeader(tchads::HorizontalHeader&& item, int icolumn) override {
+    bool setHHeader(tchads::HorizontalHeader&& item, int icolumn) {
         if (icolumn < m_logicalColumnCount) {
             if (realizedHHeaderCount() - 1 < icolumn) 
                 fillHHeader(icolumn);
@@ -384,7 +422,7 @@ public:
 #endif
 
 #ifdef VERTICAL_HEADER
-    const tchads::VerticalHeader* vheaderAt(int irow) const override {
+    const tchads::VerticalHeader* vheaderAt(int irow) const {
         if (irow < m_logicalRowCount) {
             if (irow < realizedColumnCount()) {
                 tchads::VerticalHeader* item = new tchads::VerticalHeader();
@@ -395,25 +433,25 @@ public:
         return nullptr;
     }
 
-    bool setVHeader(tchads::VerticalHeader* item, int irow) override {
+    bool setVHeader(tchads::VerticalHeader* item, int irow) {
         if (irow < m_logicalRowCount) {
             if (realizedVHeaderCount() - 1 < irow) 
                 fillVHeader(irow);
-            return CTS::setVHeader(std::move(item), irow);
+            return CTS::setVHeader(item, irow);
         }
         return false;
     }
 
-    bool setVHeader(tchads::VerticalHeader item, int irow) override {
+    bool setVHeader(tchads::VerticalHeader item, int irow) {
         if (irow < m_logicalRowCount) {
             if (realizedVHeaderCount() - 1 < irow) 
                 fillVHeader(irow);
-            return CTS::setVHeader(std::move(item), irow);
+            return CTS::setVHeader(item, irow);
         }
         return false;
     }
 
-    bool setVHeader(tchads::VerticalHeader&& item, int irow) override {
+    bool setVHeader(tchads::VerticalHeader&& item, int irow) {
         if (irow < m_logicalRowCount) {
             if (realizedVHeaderCount() - 1 < irow) 
                 fillVHeader(irow);

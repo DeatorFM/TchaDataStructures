@@ -2,6 +2,8 @@
 
 #include <vector>
 #include <memory>
+#include <string>
+#include <algorithm>
 
 namespace tchads {
 
@@ -12,15 +14,37 @@ struct HeaderDataItem {
 
     HeaderDataItem() {}
 
-    HeaderDataItem(HeaderDataItem& other) {
+    HeaderDataItem(const HeaderDataItem& other) {
         size = other.size;
-        text = std::make_unique<char8_t[]>(other.text.get());
+        if (other.text) {
+            size_t len = std::char_traits<char8_t>::length(other.text.get()) + 1;
+            text = std::make_unique<char8_t[]>(len);
+            std::copy(other.text.get(), other.text.get() + len, text.get());
+        }
     }
 
     HeaderDataItem(HeaderDataItem&& other) noexcept 
         : size(other.size), text(std::move(other.text))
     {
         other.size = 0;
+    }
+
+    HeaderDataItem& operator=(const HeaderDataItem& other) {
+        if (this != &other) {
+            size_t len = std::char_traits<char8_t>::length(other.get()) + 1;
+            text = std::make_unique<char8_t[]>(len);
+            std::copy(other.text.get(), other.text.get() + len, text.get());
+        } else {
+            text.reset();
+        }
+        return *this;
+    }
+
+    HeaderDataItem& operator=(HeaderDataItem&& other) noexcept {
+        size = other.size;
+        text = std::move(other.text);
+        other.size = 0;
+        return *this; 
     }
 };
 
