@@ -30,8 +30,9 @@ struct HeaderDataItem {
     }
 
     HeaderDataItem& operator=(const HeaderDataItem& other) {
+        size = other.size;
         if (this != &other) {
-            size_t len = std::char_traits<char8_t>::length(other.get()) + 1;
+            size_t len = std::char_traits<char8_t>::length(other.text.get()) + 1;
             text = std::make_unique<char8_t[]>(len);
             std::copy(other.text.get(), other.text.get() + len, text.get());
         } else {

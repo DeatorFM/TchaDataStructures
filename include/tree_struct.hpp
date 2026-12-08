@@ -3,12 +3,14 @@
 #include <vector>
 #include "shared_structs.hpp"
 
+namespace tchads {
+
 template<typename CellItem>
 struct ColumnVector {
     std::vector<CellItem> data;
 
 #ifdef HORIZONTAL_HEADER
-    hheaderItem = tchads::HorizontalHeader();
+    tchads::HorizontalHeader headerItem{};
 #endif
 
     ColumnVector() {
@@ -21,7 +23,31 @@ struct ColumnVector {
         data.resize(rowCount);
     }
 
-    size_t size() {
+//     ColumnVector(const ColumnVector<CellItem>& other) {
+//         data = other.data;
+// #ifdef HORIZONTAL_HEADER
+//         headerItem = other.headerItem;
+// #endif
+//     }
+
+    ColumnVector(ColumnVector<CellItem>&& other) {
+        data = std::move(other.data);
+#ifdef HORIZONTAL_HEADER
+        headerItem = std::move(other.headerItem);
+#endif
+    }
+
+    ColumnVector& operator=(const ColumnVector& other) {
+        if (this != &other) {
+            data = other.data;
+#ifdef HORIZONTAL_HEADER
+            headerItem = other.headerItem;
+#endif
+        }
+        return *this;
+    }
+
+    size_t size() const noexcept {
         return data.size();
     }
 
@@ -37,9 +63,16 @@ protected:
 #endif
 
 public:
+    TreeTableStruct() {
+        m_columnData = std::vector<ColumnVector<CellItem>>(2 * 2);
+        appendColumns(2);
+        appendRows(2);
+
+    }
+
     TreeTableStruct(size_t rowCount, size_t columnCount) {
-        m_columnData = std::vector<ColumnVector<CellItem>>(columnCount * 2);
-        appendColumns(columnCount);
+        m_columnData = std::vector<ColumnVector<CellItem>>(columnCount);
+        m_columnData.reserve(columnCount * 2);
         appendRows(rowCount);
 
     }
@@ -49,8 +82,11 @@ public:
     }
 
     size_t rowCount() const {
-        if (columnCount() > 0)
-            return m_columnData.at(0).size();
+        if (columnCount() > 0) {
+            const ColumnVector<CellItem>& column =  m_columnData.at(0);
+            return column.size();
+
+        }
         return 0;
     }
 
@@ -59,7 +95,7 @@ public:
             m_columnData.reserve(m_columnData.capacity() + count * 2);
 
         for (int i = 0; i < count; ++i) {
-            m_columnData.emplace_back(rowCount());
+            m_columnData.emplace_back();
         }
     }
 
@@ -79,7 +115,7 @@ public:
 
     bool removeColumn(int icolumn) {
         if (icolumn < columnCount()) {
-            m_columnData.erase(icolumn);
+            m_columnData.erase(m_columnData.begin() + icolumn);
             return true;
         }
         return false;
@@ -88,7 +124,7 @@ public:
     bool removeRow(int irow) {
         if (irow < rowCount()) {
             for (ColumnVector<CellItem>& column : m_columnData) {
-                column.data.erase(irow);
+                column.data.erase(column.data.begin() + irow);
                 return true;
             }
         }
@@ -97,7 +133,7 @@ public:
 
     const CellItem* at(int irow, int icolumn) const {
         if (irow < rowCount() && icolumn < columnCount()) {
-            ColumnVector<CellItem>& column = m_columnData.at(icolumn);
+            const ColumnVector<CellItem>& column = m_columnData.at(icolumn);
             return &column.data.at(irow);
         }
         return nullptr;
@@ -176,7 +212,7 @@ public:
 
     bool setVHeader(VerticalHeader item, int irow) {
         if (irow < rowCount()) {
-            m_vheaderData[irow] = std::move(item)
+            m_vheaderData[irow] = std::move(item);
             return true;
         }
         return false;
@@ -185,7 +221,7 @@ public:
 
     bool setVHeader(VerticalHeader* item, int irow) {
         if (irow < rowCount()) {
-            m_vheaderData[irow] = std::move(item)
+            m_vheaderData[irow] = std::move(item);
             return true;
         }
         return false;
@@ -193,7 +229,7 @@ public:
 
     bool setVHeader(VerticalHeader&& item, int irow) {
         if (irow < rowCount()) {
-            m_vheaderData[irow] = std::move(item)
+            m_vheaderData[irow] = std::move(item);
             return true;
         }
         return false;
@@ -256,7 +292,15 @@ private:
     }
 
 public:
-    LazyTreeTableStruct(size_t rowCount, size_t columnCount) 
+    LazyTreeTableStruct() : m_logicalRowCount(2), m_logicalColumnCount(2) {
+        m_columnData = std::vector<ColumnVector<CellItem>>();
+
+#ifdef VERTICAL_HEADER
+        m_vheaderData = std::vector<tchads::VerticalHeader>();
+#endif
+    }
+
+    LazyTreeTableStruct(size_t rowCount = 2, size_t columnCount = 2) 
         : m_logicalRowCount(rowCount), m_logicalColumnCount(columnCount) {
         m_columnData = std::vector<ColumnVector<CellItem>>();
 
@@ -324,7 +368,7 @@ public:
             if (irow < realizedRowCount() && icolumn < realizedColumnCount()) 
                 fillCells(irow, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
-            column[irow] = std::move(item);
+            column.data[irow] = std::move(item);
             return true;
         }
         return false;
@@ -335,7 +379,7 @@ public:
             if (irow < realizedRowCount() && icolumn < realizedColumnCount()) 
                 fillCells(irow, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
-            column[irow] = std::move(item);
+            column.data[irow] = std::move(item);
             return true;
         }
         return false;
@@ -346,7 +390,7 @@ public:
             if (irow < realizedRowCount() && icolumn < realizedColumnCount()) 
                 fillCells(irow, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
-            column[irow] = std::move(item);
+            column.data[irow] = std::move(item);
             return true;
         }
         return false;
@@ -354,8 +398,8 @@ public:
 
 #ifdef HORIZONTAL_HEADER
     const HorizontalHeader* hheaderAt(int icolumn) {
-        if (icolumn < m_logicalColumnCount) {
-            if (irow < realizedRowCount() && icolumn < realizedColumnCount()) {
+        if (icolumn < columnCount()) {
+            if (icolumn < realizedColumnCount()) {
                 HorizontalHeader* header = new HorizontalHeader();
                 return header;
             }
@@ -366,10 +410,10 @@ public:
 
     }
 
-    bool setHHeader(HorizontalHeader item, icolumn) {
+    bool setHHeader(HorizontalHeader item, int icolumn) {
         if (icolumn < m_logicalColumnCount) {
             if (icolumn < realizedColumnCount())
-                fillCells(rowCount() - 1, icolumn)
+                fillCells(rowCount() - 1, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
             column.headerItem = std::move(item);
             return true;
@@ -377,10 +421,10 @@ public:
         return false;
     }
 
-    bool setHHeader(HorizontalHeader* item, icolumn) {
+    bool setHHeader(HorizontalHeader* item, int icolumn) {
         if (icolumn < m_logicalColumnCount) {
             if (icolumn < realizedColumnCount())
-                fillCells(rowCount() - 1, icolumn)
+                fillCells(rowCount() - 1, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
             column.headerItem = std::move(item);
             return true;
@@ -388,10 +432,10 @@ public:
         return false;
     }
 
-    bool setHHeader(HorizontalHeader&& item, icolumn) {
+    bool setHHeader(HorizontalHeader&& item, int icolumn) {
         if (icolumn < m_logicalColumnCount) {
             if (icolumn < realizedColumnCount())
-                fillCells(rowCount() - 1, icolumn)
+                fillCells(rowCount() - 1, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
             column.headerItem = std::move(item);
             return true;
@@ -415,7 +459,7 @@ public:
 
     }
 
-    bool setVHeader(VerticalHeader item, irow) {
+    bool setVHeader(VerticalHeader item, int irow) {
         if (irow < m_logicalRowCount) {
             if (irow < realizedRowCount() - 1) {
                 m_vheaderData.reserve((irow + 1) * 2);
@@ -427,7 +471,7 @@ public:
         return false;
     }
 
-    ool setVHeader(VerticalHeader* item, irow) {
+    bool setVHeader(VerticalHeader* item, int irow) {
         if (irow < m_logicalRowCount) {
             if (irow < realizedRowCount() - 1) {
                 m_vheaderData.reserve((irow + 1) * 2);
@@ -439,7 +483,7 @@ public:
         return false;
     }
 
-    ool setVHeader(VerticalHeader&& item, irow) {
+    bool setVHeader(VerticalHeader&& item, int irow) {
         if (irow < m_logicalRowCount) {
             if (irow < realizedRowCount() - 1) {
                 m_vheaderData.reserve((irow + 1) * 2);
@@ -453,3 +497,5 @@ public:
 #endif
 
 };
+
+}

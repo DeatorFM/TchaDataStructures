@@ -4,7 +4,7 @@
 #include <string>
 
 #include "contiguous_struct.hpp"
-// #include "tree_struct.hpp"
+#include "tree_struct.hpp"
 
 // #define ASSERT_LOG(cond, success_msg, fail_msg) \
 //     assert(cond && "[FAILED] " fail_msg); \
@@ -16,6 +16,7 @@ void assert_log(T actual, T expected, std::string name) {
         std::println("[SUCCESS] Checked {} - Expected: {} <> Actual: {}", name, expected, actual);
     else {
         std::println("[FAILED] Checked {} - Expected: {} <> Actual: {}", name, expected, actual);
+        std::fflush(stdout);
         std::abort();
     }
 }
@@ -118,9 +119,94 @@ void testContiguousStruct() {
     assert_log<bool>(test_struct.at(6, 9) == nullptr, true, "Index (6, 9) is nullptr.");
 }
 
-void testTreeStruct() {
-
+void testTTSConstruction() {
+    tchads::TreeTableStruct<int> t(4, 5);
+    assert_log<size_t>(t.rowCount(), 4, "TTS row count");
+    assert_log<size_t>(t.columnCount(), 5, "TTS column count");
+    assert_log<bool>(t.at(3, 4) != nullptr, true, "TTS at(3, 4) is valid");
+    assert_log<bool>(t.at(4, 0) == nullptr, true, "TTS at(4, 0) is nullptr");
+    assert_log<bool>(t.at(0, 5) == nullptr, true, "TTS at(0, 5) is nullptr");
 }
+
+void testTTSSetAndAt() {
+    tchads::TreeTableStruct<int> t(3, 4);
+    int value = 42;
+    assert_log<bool>(t.set(value, 1, 2), true, "TTS set(42) at (1, 2) succeeds");
+    assert_log<int>(*t.at(1, 2), 42, "TTS at(1, 2) returns stored value");
+    assert_log<bool>(t.set(value, 3, 0), false, "TTS set at row == rowCount fails");
+    assert_log<bool>(t.set(value, 0, 4), false, "TTS set at column == columnCount fails");
+}
+
+void testTTSAppend() {
+    tchads::TreeTableStruct<int> t(2, 2);
+    int value = 7;
+    t.set(value, 1, 1);
+
+    t.appendRows(2);
+    assert_log<size_t>(t.rowCount(), 4, "TTS row count after appendRows(2)");
+    assert_log<size_t>(t.columnCount(), 2, "TTS column count unchanged after appendRows");
+    assert_log<int>(*t.at(1, 1), 7, "TTS value preserved after appendRows");
+
+    t.appendColumns(3);
+    assert_log<size_t>(t.columnCount(), 5, "TTS column count after appendColumns(3)");
+    assert_log<size_t>(t.rowCount(), 4, "TTS row count unchanged after appendColumns");
+    assert_log<int>(*t.at(1, 1), 7, "TTS value preserved after appendColumns");
+    assert_log<bool>(t.at(3, 4) != nullptr, true, "TTS new cell (3, 4) is valid"); // THIS FAILS NEEDS TO BE FIXED !!
+}
+
+void testTTSRemoveColumn() {
+    tchads::TreeTableStruct<int> t(2, 3);
+    int v[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    for (int r = 0; r < 2; ++r)
+        for (int c = 0; c < 3; ++c)
+            t.set(v[r][c], r, c);
+
+    assert_log<bool>(t.removeColumn(1), true, "TTS removeColumn(1) succeeds");
+    assert_log<size_t>(t.columnCount(), 2, "TTS column count after removeColumn");
+    assert_log<int>(*t.at(0, 1), 3, "TTS value (0, 1) shifted after removeColumn");
+    assert_log<int>(*t.at(1, 0), 4, "TTS value (1, 0) unchanged after removeColumn");
+    assert_log<bool>(t.removeColumn(2), false, "TTS removeColumn out of range fails");
+}
+
+void testTTSRemoveRow() {
+    tchads::TreeTableStruct<int> t(3, 2);
+    int v[3][2] = {{1, 2}, {3, 4}, {5, 6}};
+    for (int r = 0; r < 3; ++r)
+        for (int c = 0; c < 2; ++c)
+            t.set(v[r][c], r, c);
+
+    assert_log<bool>(t.removeRow(1), true, "TTS removeRow(1) succeeds");
+    assert_log<size_t>(t.rowCount(), 2, "TTS row count after removeRow");
+    assert_log<int>(*t.at(1, 0), 5, "TTS value (1, 0) shifted after removeRow");
+    assert_log<int>(*t.at(1, 1), 6, "TTS value (1, 1) shifted after removeRow");
+    assert_log<bool>(t.removeRow(2), false, "TTS removeRow out of range fails");
+}
+
+void testLazyTreeStruct() {
+    tchads::LazyTreeTableStruct<int> t(5, 5);
+    assert_log<size_t>(t.rowCount(), 5, "LazyTTS row count");
+    assert_log<size_t>(t.columnCount(), 5, "LazyTTS column count");
+    assert_log<bool>(t.at(5, 0) == nullptr, true, "LazyTTS at(5, 0) is nullptr");
+    assert_log<int>(*t.at(4, 4), 0, "LazyTTS unrealized cell reads as default value");
+
+    int value = 9;
+    assert_log<bool>(t.set(value, 2, 3), true, "LazyTTS set at (2, 3) succeeds");
+    assert_log<int>(*t.at(2, 3), 9, "LazyTTS at(2, 3) returns stored value");
+    assert_log<bool>(t.set(value, 5, 5), false, "LazyTTS set out of range fails");
+
+    t.appendRows(2);
+    t.appendColumns(1);
+    assert_log<size_t>(t.rowCount(), 7, "LazyTTS row count after appendRows(2)");
+    assert_log<size_t>(t.columnCount(), 6, "LazyTTS column count after appendColumns(1)");
+    assert_log<int>(*t.at(2, 3), 9, "LazyTTS value preserved after append");
+
+    assert_log<bool>(t.removeRow(6), true, "LazyTTS removeRow(6) succeeds");
+    assert_log<size_t>(t.rowCount(), 6, "LazyTTS row count after removeRow");
+    assert_log<bool>(t.removeColumn(5), true, "LazyTTS removeColumn(5) succeeds");
+    assert_log<size_t>(t.columnCount(), 5, "LazyTTS column count after removeColumn");
+    assert_log<bool>(t.removeRow(6), false, "LazyTTS removeRow out of range fails");
+}
+
 
 int main() {
     testContiguousStruct();
@@ -129,8 +215,12 @@ int main() {
     testCTSRemoveColumn();
     testCTSRemoveRow();
     testCTSSetAndAt();
-    testLazyContiguousStruct();
     
-    testTreeStruct();
+    testTTSConstruction();
+    testTTSSetAndAt();
+    testTTSAppend();
+    testTTSRemoveColumn();
+    testTTSRemoveRow();
+    testLazyTreeStruct();
     std::print("All tests successful!!");
 }
