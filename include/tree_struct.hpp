@@ -23,14 +23,7 @@ struct ColumnVector {
         data.resize(rowCount);
     }
 
-//     ColumnVector(const ColumnVector<CellItem>& other) {
-//         data = other.data;
-// #ifdef HORIZONTAL_HEADER
-//         headerItem = other.headerItem;
-// #endif
-//     }
-
-    ColumnVector(ColumnVector<CellItem>&& other) {
+    ColumnVector(ColumnVector<CellItem>&& other) noexcept {
         data = std::move(other.data);
 #ifdef HORIZONTAL_HEADER
         headerItem = std::move(other.headerItem);
@@ -42,6 +35,16 @@ struct ColumnVector {
             data = other.data;
 #ifdef HORIZONTAL_HEADER
             headerItem = other.headerItem;
+#endif
+        }
+        return *this;
+    }
+
+    ColumnVector& operator=(ColumnVector&& other) {
+        if (this != &other) {
+            data = std::move(other.data);
+#ifdef HORIZONTAL_HEADER
+            headerItem = std::move(other.headerItem);
 #endif
         }
         return *this;
@@ -95,7 +98,7 @@ public:
             m_columnData.reserve(m_columnData.capacity() + count * 2);
 
         for (int i = 0; i < count; ++i) {
-            m_columnData.emplace_back();
+            m_columnData.emplace_back(rowCount());
         }
     }
 
@@ -125,8 +128,8 @@ public:
         if (irow < rowCount()) {
             for (ColumnVector<CellItem>& column : m_columnData) {
                 column.data.erase(column.data.begin() + irow);
-                return true;
             }
+            return true;
         }
         return false;
     }
@@ -281,7 +284,10 @@ private:
         if (toRow < m_logicalRowCount && toColumn < m_logicalColumnCount) {
             if (m_columnData.capacity() < toColumn + 1)
                 m_columnData.reserve(m_columnData.capacity() + (toColumn + 1) * 2);
-            m_columnData.resize(toColumn + 1);
+            
+                while (realizedColumnCount() < toColumn + 1) {
+                    m_columnData.emplace_back(realizedRowCount());
+                }
 
             for (ColumnVector<CellItem>& column : m_columnData) {
                 if (column.data.capacity() < toRow + 1)
@@ -365,7 +371,7 @@ public:
 
     bool set(CellItem item, int irow, int icolumn) {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
-            if (irow < realizedRowCount() && icolumn < realizedColumnCount()) 
+            if (irow + 1 > realizedRowCount() || icolumn + 1 > realizedColumnCount())
                 fillCells(irow, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
             column.data[irow] = std::move(item);
@@ -376,7 +382,7 @@ public:
 
     bool set(CellItem* item, int irow, int icolumn) {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
-            if (irow < realizedRowCount() && icolumn < realizedColumnCount()) 
+            if (irow + 1 > realizedRowCount() || icolumn + 1 > realizedColumnCount()) 
                 fillCells(irow, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
             column.data[irow] = std::move(item);
@@ -387,7 +393,7 @@ public:
 
     bool set(CellItem&& item, int irow, int icolumn) {
         if (irow < m_logicalRowCount && icolumn < m_logicalColumnCount) {
-            if (irow < realizedRowCount() && icolumn < realizedColumnCount()) 
+            if (irow + 1 > realizedRowCount() || icolumn + 1 > realizedColumnCount()) 
                 fillCells(irow, icolumn);
             ColumnVector<CellItem>& column = m_columnData.at(icolumn);
             column.data[irow] = std::move(item);

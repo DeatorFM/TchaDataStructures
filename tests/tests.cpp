@@ -16,7 +16,6 @@ void assert_log(T actual, T expected, std::string name) {
         std::println("[SUCCESS] Checked {} - Expected: {} <> Actual: {}", name, expected, actual);
     else {
         std::println("[FAILED] Checked {} - Expected: {} <> Actual: {}", name, expected, actual);
-        std::fflush(stdout);
         std::abort();
     }
 }
@@ -151,7 +150,7 @@ void testTTSAppend() {
     assert_log<size_t>(t.columnCount(), 5, "TTS column count after appendColumns(3)");
     assert_log<size_t>(t.rowCount(), 4, "TTS row count unchanged after appendColumns");
     assert_log<int>(*t.at(1, 1), 7, "TTS value preserved after appendColumns");
-    assert_log<bool>(t.at(3, 4) != nullptr, true, "TTS new cell (3, 4) is valid"); // THIS FAILS NEEDS TO BE FIXED !!
+    assert_log<bool>(t.at(3, 4) != nullptr, true, "TTS new cell (3, 4) is valid"); 
 }
 
 void testTTSRemoveColumn() {
