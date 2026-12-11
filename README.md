@@ -10,3 +10,6 @@ Since they are made to be used together with a view that is repainted regularly 
 
 ## Lazy Structures
 - Both **contiguous_struct.hpp** and **tree_struct.hpp** have "lazy" versions that only add items if changed by the user to minimize. These variants are created to quickly append rows and columns without the need to reallocate or shift items in the memory.
+
+## Tests
+This library provides simple tests to check if the classes are working without any external test library. Include all header files and tests.cpp and add `-DHORIZONTAL_HEADER` and `-DVERTICAL_HEADER` as compiler arguments. The Makefile is already set up for MSVC.
