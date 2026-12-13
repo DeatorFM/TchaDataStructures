@@ -1,6 +1,0 @@
-C
-*.exe
-*.obj
-main.c
-bin
-TchaDataStructures.code-workspace
